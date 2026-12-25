@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monitoring Rekrutmen 2027 BPS Lampung Utara</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+      :root {
+        --blue: #174ea6;
+        --blue-soft: #eaf1ff;
+        --green: #137a43;
+        --green-bg: #e7f6ed;
+        --red: #b42318;
+        --red-bg: #feeceb;
+        --text: #172033;
+        --muted: #667085;
+        --line: #e5eaf1;
+        --surface: #fff;
+        --page: #f5f7fb;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      .container {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 30px 22px 48px;
+      }
+      h1 {
+        margin: 0 0 24px;
+        font-size: clamp(22px, 3vw, 29px);
+        letter-spacing: -0.6px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+      .stat,
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        box-shadow: 0 2px 8px rgba(16, 24, 40, 0.035);
+      }
+      .stat {
+        padding: 19px 21px;
+      }
+      .stat-label {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 9px;
+      }
+      .stat-value {
+        font-size: 27px;
+        line-height: 1.2;
+        font-weight: 750;
+      }
+      .stat-detail {
+        margin-top: 6px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .filters {
+        display: flex;
+        align-items: end;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 17px;
+        border-bottom: 1px solid var(--line);
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 190px;
+      }
+      label {
+        font-size: 12px;
+        font-weight: 650;
+        color: #475467;
+      }
+      select,
+      input {
+        height: 39px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        padding: 0 11px;
+        color: var(--text);
+        background: white;
+        font: inherit;
+        outline: none;
+      }
+      select:focus,
+      input:focus {
+        border-color: #84a9ef;
+        box-shadow: 0 0 0 3px #eaf1ff;
+      }
+      .search {
+        flex: 1;
+        min-width: 200px;
+      }
+      .actions {
+        margin-left: auto;
+      }
+      button {
+        height: 39px;
+        border: 0;
+        border-radius: 8px;
+        padding: 0 15px;
+        color: white;
+        background: var(--blue);
+        font-weight: 650;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #123f88;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 760px;
+      }
+      th,
+      td {
+        padding: 13px 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+      }
+      th {
+        color: #475467;
+        background: #fafbfc;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.45px;
+        white-space: nowrap;
+      }
+      tbody tr:hover {
+        background: #fafcff;
+      }
+      td:first-child {
+        font-weight: 650;
+      }
+      .status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .status.pending {
+        color: var(--red);
+        background: var(--red-bg);
+      }
+      .status.accepted {
+        color: var(--green);
+        background: var(--green-bg);
+      }
+      .count {
+        color: var(--muted);
+        font-size: 12px;
+        padding: 13px 16px;
+      }
+      .empty {
+        text-align: center;
+        padding: 32px;
+        color: var(--muted);
+      }
+      .update-badge {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 13px;
+        color: #64748b;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      }
+
+      .update-badge span {
+        color: #0f172a;
+        font-weight: 600;
+      }
+      @media (max-width: 640px) {
+        .container {
+          padding: 22px 13px 35px;
+        }
+        .stats {
+          gap: 10px;
+        }
+        .stat {
+          padding: 15px;
+        }
+        .stat-value {
+          font-size: 23px;
+        }
+        .field,
+        .search {
+          min-width: 100%;
+        }
+        .actions {
+          width: 100%;
+          margin-left: 0;
+        }
+        .actions button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <h1>Monitoring Rekrutmen 2027 BPS Lampung Utara</h1>
+
+      <section class="stats" aria-label="Ringkasan statistik">
+        <div class="stat">
+          <div class="stat-label">Jumlah Undangan Dikirim</div>
+          <div class="stat-value" id="totalInvited">0</div>
+          <div class="stat-detail">Sesuai filter aktif</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Jumlah Undangan Diterima</div>
+          <div class="stat-value" id="totalAccepted">0/0</div>
+          <div class="stat-detail" id="acceptedPercent">0% dari undangan</div>
+        </div>
+      </section>
+      <div class="update-badge">
+        Terakhir di update :
+        <span id="last-update">-</span>
+      </div>
+      <section class="panel">
+        <div class="filters">
+          <div class="field">
+            <label for="kecamatanFilter">Kecamatan</label>
+            <select id="kecamatanFilter">
+              <option value="">Semua Kecamatan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="jenisFilter">Jenis Mitra</label>
+            <select id="jenisFilter">
+              <option value="">Semua Jenis Mitra</option>
+              <option value="1">Pengolahan</option>
+              <option value="0">Pendataan</option>
+            </select>
+          </div>
+          <div class="field search">
+            <label for="searchInput">Cari nama / email / telepon</label>
+            <input id="searchInput" type="search" placeholder="Cari..." />
+          </div>
+          <div class="actions">
+            <button id="downloadBtn" type="button">↓ Download Excel</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Lengkap</th>
+                <th>Email</th>
+                <th>No Telepon</th>
+                <th>Jenis Mitra</th>
+                <th>Kecamatan</th>
+                <th>Status Undangan</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr><td colspan="6" class="empty">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="count" id="rowCount"></div>
+      </section>
+    </main>
+
+    <script>
+      let allData = [];
+      const $ = (id) => document.getElementById(id);
+
+      function isAccepted(status) {
+        return String(status || '')
+          .trim()
+          .toLocaleUpperCase('id-ID')
+          .startsWith('DITERIMA');
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(
+          /[&<>"']/g,
+          (char) =>
+            ({
+              '&': '&amp;',
+              '<': '&lt;',
+              '>': '&gt;',
+              '"': '&quot;',
+              "'": '&#039;',
+            })[char],
+        );
+      }
+
+      function populateKecamatan(data) {
+        const select = $('kecamatanFilter');
+        const names = [...new Set(data.map((row) => row.nmkec).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+        names.forEach((name) => {
+          const option = document.createElement('option');
+          option.value = name;
+          option.textContent = name;
+          select.appendChild(option);
+        });
+      }
+
+      function getFilteredData() {
+        const kecamatan = $('kecamatanFilter').value;
+        const jenis = $('jenisFilter').value;
+        const keyword = $('searchInput').value.trim().toLocaleLowerCase('id-ID');
+
+        return allData
+          .filter((row) => {
+            const matchKecamatan = !kecamatan || row.nmkec === kecamatan;
+            const matchJenis = jenis === '' || String(row.isPengolahan) === jenis;
+            const searchable = [row['Nama Lengkap'], row.Email, row['No. Telepon']].join(' ').toLocaleLowerCase('id-ID');
+            return matchKecamatan && matchJenis && (!keyword || searchable.includes(keyword));
+          })
+          .sort((a, b) => String(a['Nama Lengkap'] || '').localeCompare(String(b['Nama Lengkap'] || ''), 'id', { sensitivity: 'base' }));
+      }
+
+      function render() {
+        const rows = getFilteredData();
+        const accepted = rows.filter((row) => isAccepted(row['Status Undangan'])).length;
+        const total = rows.length;
+        const percent = total ? (accepted / total) * 100 : 0;
+
+        $('totalInvited').textContent = total.toLocaleString('id-ID');
+        $('totalAccepted').textContent = `${accepted.toLocaleString('id-ID')}/${total.toLocaleString('id-ID')}`;
+        $('acceptedPercent').textContent = `${percent.toLocaleString('id-ID', { maximumFractionDigits: 1 })}% dari undangan`;
+
+        $('tableBody').innerHTML = rows.length
+          ? rows
+              .map((row) => {
+                const acceptedStatus = isAccepted(row['Status Undangan']);
+                const statusClass = acceptedStatus ? 'accepted' : 'pending';
+                const jenis = String(row.isPengolahan) === '1' ? 'Pengolahan' : 'Pendataan';
+                return `<tr>
+          <td>${escapeHtml(row['Nama Lengkap'])}</td>
+          <td>${escapeHtml(row.Email)}</td>
+          <td>${escapeHtml(row['No. Telepon'])}</td>
+          <td>${jenis}</td>
+          <td>${escapeHtml(row.nmkec)}</td>
+          <td><span class="status ${statusClass}">${escapeHtml(row['Status Undangan'])}</span></td>
+        </tr>`;
+              })
+              .join('')
+          : '<tr><td colspan="6" class="empty">Tidak ada data yang sesuai filter.</td></tr>';
+
+        $('rowCount').textContent = `Menampilkan ${total.toLocaleString('id-ID')} data`;
+      }
+
+      function downloadExcel() {
+        const rows = getFilteredData().map((row) => ({
+          'Nama Lengkap': row['Nama Lengkap'] || '',
+          Email: row.Email || '',
+          'No Telepon': row['No. Telepon'] || '',
+          'Jenis Mitra': String(row.isPengolahan) === '1' ? 'Pengolahan' : 'Pendataan',
+          Kecamatan: row.nmkec || '',
+          'Status Undangan': row['Status Undangan'] || '',
+        }));
+
+        if (window.XLSX) {
+          const worksheet = XLSX.utils.json_to_sheet(rows);
+          worksheet['!cols'] = [{ wch: 30 }, { wch: 34 }, { wch: 22 }, { wch: 17 }, { wch: 22 }, { wch: 25 }];
+          const workbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(workbook, worksheet, 'Monitoring');
+          XLSX.writeFile(workbook, 'Monitoring_Rekrutmen_2027.xlsx');
+        } else {
+          // Fallback jika pustaka Excel tidak dapat dimuat: CSV tetap bisa dibuka di Excel.
+          const columns = Object.keys(
+            rows[0] || {
+              'Nama Lengkap': '',
+              Email: '',
+              'No Telepon': '',
+              'Jenis Mitra': '',
+              Kecamatan: '',
+              'Status Undangan': '',
+            },
+          );
+          const csv = [columns, ...rows].map((row) => columns.map((key) => `"${String(row[key] ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+          const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'Monitoring_Rekrutmen_2027.csv';
+          link.click();
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      async function init() {
+        try {
+          const response = await fetch('./data.json', { cache: 'no-store' });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const json = await response.json();
+          if (!Array.isArray(json.data_mitra)) throw new Error('Format JSON tidak memiliki array data_mitra.');
+          allData = json.data_mitra;
+          document.getElementById('last-update').textContent = `${json.timestamp.tanggal} ${json.timestamp.waktu}`;
+          populateKecamatan(allData);
+          render();
+        } catch (error) {
+          $('tableBody').innerHTML = `<tr><td colspan="6" class="empty">
+          Gagal memuat data.json. Pastikan file berada satu folder dengan halaman ini dan jalankan melalui web server lokal.
+          <br><small>${escapeHtml(error.message)}</small>
+        </td></tr>`;
+          $('rowCount').textContent = '';
+        }
+      }
+
+      $('kecamatanFilter').addEventListener('change', render);
+      $('jenisFilter').addEventListener('change', render);
+      $('searchInput').addEventListener('input', render);
+      $('downloadBtn').addEventListener('click', downloadExcel);
+      init();
+    </script>
+  </body>
+</html>
